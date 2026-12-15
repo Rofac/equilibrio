@@ -1,0 +1,55 @@
+GIMNASIO EN LA NUBE (RoFac v1.0) - NOTAS PARA RODRIGO
+=====================================================
+Qué es: el mismo Sistema Gimnasio de PC (mismas pantallas, mismas reglas) pero que funciona en el
+navegador y guarda en Firebase. No necesita PC prendida ni servidor pago.
+
+Carpetas:
+ index.html        el sistema
+ acceso.html       pantalla de acceso por DNI (tablet de la puerta)
+ rutinas.html      pantalla de rutinas para alumnos
+ nube/config.js    <- LO ÚNICO QUE SE CAMBIA POR CADA GIMNASIO (ver GUIA_FIREBASE.txt)
+ nube/*.js         el "servidor" (traducción de app.py/logic.py/caja.py) y la conexión con la nube
+ static/           las pantallas (las mismas del programa de PC, con pocos cambios)
+ lib/              base de datos dentro del navegador (sql.js)
+ firestore.rules   reglas de seguridad para pegar en Firebase
+ sw.js             guarda el programa en el equipo (abre rápido y sin internet se puede mirar)
+
+Cómo guarda: cada equipo tiene una copia de la base. Cada vez que se guarda algo, se sube a Firebase
+en una sola operación; si otro equipo guardó algo justo antes, primero se baja lo nuevo y se reintenta.
+Los demás equipos se enteran solos y bajan sólo lo que cambió.
+
+Modo prueba: si nube/config.js dice apiKey: 'PEGAR_AQUI', funciona sin Firebase, sólo en ese
+navegador (sirve para mostrarlo o probarlo). Aparece un cartel amarillo "MODO PRUEBA".
+
+Licencia: igual que el de PC (clave GYM-...). El "código de equipo" es el código del gimnasio que
+aparece en Configuración: vale para todos los equipos. Se genera con la opción 1 del generador.
+
+Versión nueva: subir los archivos al repositorio sin pisar nube/config.js. Si se cambian archivos,
+subir también sw.js con la VERSION cambiada (así los celulares toman lo nuevo).
+
+Compra/Venta: módulo extra. Se habilita poniendo moduloVentas: true en nube/config.js.
+
+VERSIÓN 1.0.2 (10/12/2026) - preparada para EQUILIBRIO ESPACIO FITNESS (pilates y yoga)
+ - nube/config.js trae: gimnasio 'equilibrio', nombre, color violeta, logo (iconos/logo.png),
+   plantilla 'pilates' y menú sin Rutinas, Puntos ni Importar. Sólo faltan los datos de Firebase.
+ - Al crear la cuenta se cargan solos: el logo y el color; actividades Pilates Reformer, Pilates Mat
+   y Yoga Fitness; cuotas mensuales (Reformer 2 y 3 veces, Mat, Yoga, Libre) con precio 0 para que
+   ella ponga los suyos; profesoras Fiorela Alvarez y Jessica; mensajes de WhatsApp adaptados.
+ - TURNOS FIJOS: en Turnos > Agenda, cada horario tiene sus alumnas fijas (todas las semanas) y el
+   cupo (camas del reformer, por defecto 6, se cambia en Horarios de clases). "Avisó que falta"
+   libera la cama ese día y le deja una clase para recuperar; "Sólo este día" anota a alguien para
+   recuperar o una clase suelta. En la ficha de la alumna se ve cuándo viene y cuántas clases le quedan
+   para recuperar.
+ - Usuario para Jessica: Datos > Usuarios > Nuevo, vinculado a la profesora Jessica, SIN tildar
+   "sólo sus alumnos" (así ve a todas por si cubre un turno). Fiorela cobra todo; lo de Jessica se
+   calcula en Profesores > Liquidación (porcentaje o monto en "extras").
+ - Service worker con nombre propio (gym-nube-equilibrio-): no borra la caché de otros programas
+   publicados en rofac.github.io.
+
+1.0.3 (Equilibrio, 12/12/2026)
+- Turnos > Grupos y horarios: un grupo es "Pilates martes y jueves 16 hs" (actividad, profe, días tildados, hora y camas).
+  La alumna se anota una vez en el grupo y queda fija en todos esos días. La agenda semanal, los avisos y los recuperos siguen igual.
+- Dentro del grupo: alumnas (anotar / quitar), asistencia OPCIONAL del día (Vino / Faltó / Avisó, una por una) y resumen del mes.
+- La ficha de la alumna muestra su grupo, y al darla de alta (o después) se la puede anotar en un grupo; si no tiene profe, toma la del grupo.
+- config.js: datosAbajo: true pone Datos / Configuración al final del menú; ocultar 'caja' saca la Caja (y el cartel CAJA ABIERTA/CERRADA);
+  ocultar 'clases' saca la pantalla vieja de horarios sueltos (los grupos la reemplazan).
